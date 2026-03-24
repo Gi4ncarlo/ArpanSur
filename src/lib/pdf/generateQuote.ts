@@ -112,10 +112,17 @@ export async function generateQuotePDF({
   page.drawRectangle({ x: 0, y: 0, width, height: 40, color: colorDark });
   page.drawText('ARPAN SUR - DIVISIÓN INDUSTRIAL 2024', { x: width / 2 - 100, y: 15, size: 7, font: fontMono, color: rgb(0.6, 0.6, 0.6) });
 
+  // Guardar y descargar
   const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+  
+  // SOLUCIÓN AL ERROR DE BUILD: Asegurar tipo BlobPart compatible
+  const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+  
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `Cotizacion_ArpanSur_${lead.nombre.replace(/\s+/g, '_')}.pdf`;
+  document.body.appendChild(link);
   link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
 }
